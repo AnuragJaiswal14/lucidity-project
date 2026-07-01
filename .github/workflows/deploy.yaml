@@ -1,0 +1,50 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ master ]
+
+permissions:
+  id-token: write # Required for requesting the AWS JWT token
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Configure AWS Credentials via OIDC
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: arn:aws:iam::123456789012:role/github-actions-eks-role
+        aws-region: us-east-1
+
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+
+    - name: Build, Tag, and Push Docker Image
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        IMAGE_TAG: ${{ github.sha }}
+      run: |
+        docker build -t $ECR_REGISTRY/hello-world-app:$IMAGE_TAG ./app
+        docker push $ECR_REGISTRY/hello-world-app:$IMAGE_TAG
+
+    - name: Update Kubeconfig
+      run: aws eks update-kubeconfig --name hello-world-cluster --region us-east-1
+
+    - name: Deploy Application via Helm
+      env:
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        IMAGE_TAG: ${{ github.sha }}
+      run: |
+        helm upgrade --install hello-world ./helm/hello-world \
+          --namespace production \
+          --create-namespace \
+           -f ./helm/hello-world/values.yaml \
+          --set image.repository=$ECR_REGISTRY/hello-world-app \
+          --set image.tag=$IMAGE_TAG 
+         

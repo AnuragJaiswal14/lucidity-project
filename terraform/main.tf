@@ -32,7 +32,7 @@ module "vpc" {
     "kubernetes.io/role/internal-elb" = "1"
   }
 
-  tags = locals.tags
+  tags = local.tags
 }
 
 # --- EKS Compute Cluster Domain Module ---
@@ -59,9 +59,9 @@ module "eks" {
       instance_types = var.node_group_instance_types
       capacity_type  = "ON_DEMAND"
 
-      tags = locals.tags
+      tags = local.tags
     }
   }
 
-  tags = locals.tags
+  tags = local.tags
 }
