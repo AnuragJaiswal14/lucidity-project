@@ -18,6 +18,8 @@ jobs:
     - name: Configure AWS Credentials via OIDC
       uses: aws-actions/configure-aws-credentials@v4
       with:
+        # NOTE: Replace the Account ID (123456789012) with your AWS Account ID, 
+        # or use GitHub Secrets (e.g. ${{ secrets.AWS_ROLE_ARN }}) mapping the terraform output 'github_actions_role_arn'
         role-to-assume: arn:aws:iam::123456789012:role/github-actions-eks-role
         aws-region: us-east-1
 

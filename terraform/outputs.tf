@@ -17,3 +17,13 @@ output "vpc_id" {
   description = "The tracking VPC infrastructural root identification wrapper."
   value       = module.vpc.vpc_id
 }
+
+output "ecr_repository_url" {
+  description = "The Registry URL for the hello-world Docker image ECR repository."
+  value       = aws_ecr_repository.hello_world.repository_url
+}
+
+output "github_actions_role_arn" {
+  description = "The IAM Role ARN that GitHub Actions needs to assume to deploy workload."
+  value       = aws_iam_role.github_actions.arn
+}

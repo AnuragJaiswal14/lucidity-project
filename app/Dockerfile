@@ -12,10 +12,15 @@ WORKDIR /app
 RUN useradd -u 10001 appuser
 USER 10001
 
-COPY --from=builder /root/.local /home/appuser/.local
-COPY app.py .
+# Copy dependencies with proper ownership
+COPY --chown=appuser:appuser --from=builder /root/.local /home/appuser/.local
+# Copy code with proper ownership
+COPY --chown=appuser:appuser app.py .
 
-ENV PATH=/home/appuser/.local/bin:$PATH
+# Environment settings to optimize Python inside container & avoid read-only FS crashes
+ENV PATH=/home/appuser/.local/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 EXPOSE 8080
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "app:app"]

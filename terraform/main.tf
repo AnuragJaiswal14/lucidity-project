@@ -50,6 +50,26 @@ module "eks" {
   # Enables IAM Roles for Service Accounts (IRSA) functionality
   enable_irsa = true
 
+  # Allow creator of the cluster to have admin access automatically
+  enable_cluster_creator_admin_permissions = true
+
+  # Grant EKS access to GitHub Actions pipeline IAM role
+  access_entries = {
+    github_actions = {
+      kubernetes_groups = []
+      principal_arn     = aws_iam_role.github_actions.arn
+
+      policy_associations = {
+        admin = {
+          policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = {
+            type = "cluster"
+          }
+        }
+      }
+    }
+  }
+
   eks_managed_node_groups = {
     general = {
       desired_size = var.node_group_desired_size

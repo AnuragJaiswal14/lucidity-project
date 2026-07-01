@@ -1,9 +1,9 @@
 replicaCount: 2
 
 image:
-  repository: "" # To be dynamically overwritten by CI/CD pipeline injections
+  repository: "hello-world-app" # Overwritten dynamically by CI/CD pipeline injection
   pullPolicy: IfNotPresent
-  tag: ""        # To be dynamically overwritten by Git Commit SHA tags
+  tag: ""        # Default to Chart AppVersion if empty; overwritten by CI/CD SHA tags
 
 serviceAccount:
   create: true
