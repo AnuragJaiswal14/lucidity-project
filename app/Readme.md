@@ -1,0 +1,2 @@
+Python Code
+This directory contains the source code, dependency definitions, and containerization configuration for the "Hello World" microservice. The application is built using Flask, instrumented natively for Prometheus monitoring, and hardened for production using a secure, non-root, multi-stage Docker build.
