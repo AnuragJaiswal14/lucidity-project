@@ -8,6 +8,7 @@ This directory manages the IaC (Infrastructure as Code) defining the VPC, AWS EK
 - **ECR Repository**: Configures a dedicated Docker registry (`hello-world-app`) with automated vulnerability image scanning enabled.
 - **Helm Provider Integrations**: Bootstraps the platform namespace and deploys the Prometheus-Operator Prometheus/Grafana stack (`kube-prometheus-stack`).
 - **OpenID Connect Role**: Configures OIDC Federation, providing token-based authentication access bounds for GitHub Actions CI/CD.
+- **Application Load Balancer (NLB)**: Provisions a Kubernetes-managed AWS Network Load Balancer (NLB) mapped directly to EKS nodes for secure external traffic egress.
 
 ## Provisioning Guide
 
@@ -82,3 +83,13 @@ Forward traffic to Prometheus UI:
 kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090
 ```
 Open http://localhost:9090 in your browser.
+
+### 6. Verify Application Access via External NLB
+Once EKS has successfully routed resources, you can query the Terraform-managed external load balancer endpoint:
+```bash
+# Retrieve the public DNS host name of the Load Balancer
+terraform output application_loadbalancer_dns
+
+# Query the endpoint directly via HTTP
+curl http://<application_loadbalancer_dns_output>
+```

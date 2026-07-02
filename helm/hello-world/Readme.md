@@ -66,3 +66,13 @@ curl http://localhost:8080/
 curl http://localhost:8080/healthz
 curl http://localhost:8080/metrics
 ```
+
+### 4. Verify External Egress via Managed NLB
+Since Terraform provisions an external Network Load Balancer (NLB) for the application, you can test public access by calling its DNS hostname directly:
+```bash
+# Get hostname (from the terraform outputs directory)
+cd terraform && terraform output application_loadbalancer_dns && cd ..
+
+# Query the public hostname (replaces curl port-forwarding)
+curl http://<application_loadbalancer_dns>
+```

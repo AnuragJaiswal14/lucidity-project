@@ -27,3 +27,8 @@ output "github_actions_role_arn" {
   description = "The IAM Role ARN that GitHub Actions needs to assume to deploy workload."
   value       = aws_iam_role.github_actions.arn
 }
+
+output "application_loadbalancer_dns" {
+  description = "The public DNS hostname of the AWS Load Balancer provisioning the application."
+  value       = kubernetes_service.hello_world_lb.status[0].load_balancer[0].ingress[0].hostname
+}
